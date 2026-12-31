@@ -1,0 +1,43 @@
+name: Daily update
+on:
+  schedule:            # times are UTC: 10:47 am, 2:17 pm and 7:47 pm in India
+    - cron: "17 5 * * *"
+    - cron: "47 8 * * *"
+    - cron: "17 14 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: daily
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Collect TTD count and weather
+        run: python3 update.py
+      - name: Save the new data
+        run: |
+          git config user.name "daily-update"
+          git config user.email "actions@users.noreply.github.com"
+          git add data.json
+          git diff --cached --quiet || git commit -m "Daily update"
+          git pull --rebase
+          git push
+      - name: Prepare the website
+        run: mkdir _site && cp index.html data.json _site/
+      - uses: actions/upload-pages-artifact@v5
+      - name: Put the website online
+        id: deploy
+        uses: actions/deploy-pages@v5
+      - name: Check that counts are still coming
+        run: python3 update.py --health
