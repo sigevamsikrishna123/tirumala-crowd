@@ -16,7 +16,7 @@ Tirumala receives about 63,000 to 90,000 pilgrims on most days, and the free que
 
 ## What it does
 
-- Forecasts the pilgrim count for any date up to 31 January 2028
+- Forecasts the pilgrim count for any date up to 31 December 2036
 - Forecasts the waiting time for free darshan
 - Explains each forecast, showing what raises or lowers it
 - Shows a calendar with tithi, nakshatra, festivals and holidays
@@ -83,6 +83,7 @@ To host your own copy, fork the repository, set **Settings > Pages > Source** to
 | `index.html` | The website and the forecasting model |
 | `update.py` | Collects counts, waiting times and weather |
 | `data.json` | The collected data |
+| `tools/calendar_rules.py` | Works out tithi, star and festival dates for a year |
 | `manual.csv` | Corrections and special days added by hand |
 | `.github/workflows/daily.yml` | Runs the update and puts the website online |
 
@@ -100,7 +101,9 @@ date,count,wait,note,exclude
 
 **If the daily update fails.** Open the failed run under **Actions** to see why. If no count has arrived for more than 4 days, TTD may have changed its page. Add the days to `manual.csv` until `update.py` is fixed. If the schedule has stopped, open **Daily update** and choose **Enable workflow** or **Run workflow**.
 
-**Dates.** The calendar ends on 31 January 2028 and needs extending before then.
+**Dates.** The calendar runs to 31 December 2036. Tithi, nakshatra and sunrise are calculated. From 2028, Brahmotsavam, Vaikunta Dwara Darshan, school breaks and public holidays are expected dates, so check them against TTD and state announcements each year. Forecasts more than a year ahead are rough and assume today's crowd size.
+
+**Eclipses and closures.** When the temple closes for some hours, add that day to `manual.csv` with `exclude` set to `yes`.
 
 ## Credits
 
